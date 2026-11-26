@@ -2,6 +2,7 @@ package com.maxim.jarvis.service
 
 import android.app.Notification
 import android.content.pm.PackageManager
+import android.os.Build
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import com.maxim.jarvis.core.notifications.CapturedNotification
@@ -78,16 +79,15 @@ class MaximNotificationListenerService : NotificationListenerService() {
 
     private fun resolveAppName(pkg: String): String {
         return try {
-            val appInfo = packageManager.getApplicationInfo(pkg, PackageManager.ApplicationInfoFlags.of(0))
+            val appInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                packageManager.getApplicationInfo(pkg, PackageManager.ApplicationInfoFlags.of(0))
+            } else {
+                @Suppress("DEPRECATION")
+                packageManager.getApplicationInfo(pkg, 0)
+            }
             packageManager.getApplicationLabel(appInfo).toString()
         } catch (_: Throwable) {
-            try {
-                @Suppress("DEPRECATION")
-                val appInfo = packageManager.getApplicationInfo(pkg, 0)
-                packageManager.getApplicationLabel(appInfo).toString()
-            } catch (_: Throwable) {
-                pkg
-            }
+            pkg
         }
     }
 }

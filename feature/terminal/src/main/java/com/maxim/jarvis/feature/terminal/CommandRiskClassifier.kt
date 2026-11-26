@@ -48,7 +48,7 @@ class CommandRiskClassifier {
         ),
         RiskRule(
             id = "filesystem_format_or_raw_write",
-            pattern = Regex("""\b(mkfs(\.\w+)?|dd\s+if=|fdisk|parted|wipefs)\b""", RegexOption.IGNORE_CASE),
+            pattern = Regex("""\b(?:mkfs(?:\.\w+)?\b|dd\s+if=|fdisk\b|parted\b|wipefs\b)""", RegexOption.IGNORE_CASE),
             reason = "Low-level disk or block device operations can corrupt storage.",
         ),
         RiskRule(

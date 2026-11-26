@@ -35,6 +35,7 @@ class SecureStorage internal constructor(
     /**
      * Reactive set of provider identifiers that currently have a stored API key.
      */
+    @get:JvmName("getStoredProviderIdsFlow")
     val storedProviderIds: StateFlow<Set<String>> = _storedProviderIds.asStateFlow()
 
     /**

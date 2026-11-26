@@ -105,10 +105,16 @@ class NotificationHelper @Inject constructor(
     fun showAssistantNotification(
         title: String,
         message: String,
-        notificationId: Int = alertIdCounter.getAndIncrement(),
+        // Use a constant sentinel so Kotlin's $default synthetic does not touch alertIdCounter on unconstructed mocks.
+        notificationId: Int = Int.MIN_VALUE,
         deepLinkRoute: String? = null,
         ongoing: Boolean = false,
     ): Boolean {
+        val resolvedNotificationId = if (notificationId == Int.MIN_VALUE) {
+            alertIdCounter.getAndIncrement()
+        } else {
+            notificationId
+        }
         ensureChannelsCreated()
         if (!hasNotificationPermission()) {
             Timber.w("Skipping assistant notification '%s': POST_NOTIFICATIONS not granted", title)
@@ -123,10 +129,10 @@ class NotificationHelper @Inject constructor(
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(!ongoing)
             .setOngoing(ongoing)
-            .setContentIntent(createLaunchPendingIntent(notificationId, deepLinkRoute))
+            .setContentIntent(createLaunchPendingIntent(resolvedNotificationId, deepLinkRoute))
             .build()
 
-        notificationManager.notify(notificationId, notification)
+        notificationManager.notify(resolvedNotificationId, notification)
         return true
     }
 

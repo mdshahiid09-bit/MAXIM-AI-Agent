@@ -86,32 +86,35 @@ class SseReaderAndInterceptorsTest {
 
         var capturedAnthropic: Request? = null
         val chainAnthropic = fakeChain(
-            Request.Builder()
+            request = Request.Builder()
                 .url("https://api.anthropic.com/v1/messages")
                 .tag(ProviderAuthTag::class.java, ProviderAuthTag(ProviderType.ANTHROPIC))
                 .build(),
-        ) { req -> capturedAnthropic = req }
+            onProceed = { req -> capturedAnthropic = req },
+        )
         interceptor.intercept(chainAnthropic)
         assertEquals("secret-ant", capturedAnthropic?.header("x-api-key"))
         assertEquals("2023-06-01", capturedAnthropic?.header("anthropic-version"))
 
         var capturedGemini: Request? = null
         val chainGemini = fakeChain(
-            Request.Builder()
+            request = Request.Builder()
                 .url("https://generativelanguage.googleapis.com/v1beta/models")
                 .tag(ProviderAuthTag::class.java, ProviderAuthTag(ProviderType.GEMINI))
                 .build(),
-        ) { req -> capturedGemini = req }
+            onProceed = { req -> capturedGemini = req },
+        )
         interceptor.intercept(chainGemini)
         assertEquals("secret-gem", capturedGemini?.header("x-goog-api-key"))
 
         var capturedOpenAi: Request? = null
         val chainOpenAi = fakeChain(
-            Request.Builder()
+            request = Request.Builder()
                 .url("https://api.openai.com/v1/chat/completions")
                 .tag(ProviderAuthTag::class.java, ProviderAuthTag(ProviderType.OPENAI))
                 .build(),
-        ) { req -> capturedOpenAi = req }
+            onProceed = { req -> capturedOpenAi = req },
+        )
         interceptor.intercept(chainOpenAi)
         assertEquals("Bearer secret-oai", capturedOpenAi?.header("Authorization"))
     }

@@ -46,7 +46,7 @@ class AutomationEngineTest {
     )
 
     @Test
-    fun `executeRoutine runs sequential actions and logs completion`() = runTest {
+    fun `executeRoutine runs sequential actions and logs completion`() = runTest(testDispatcher) {
         val routine = AutomationRoutine(
             id = "r-1",
             name = "Morning Briefing",
@@ -75,7 +75,7 @@ class AutomationEngineTest {
     }
 
     @Test
-    fun `sensitive command action requires confirmation before execution`() = runTest {
+    fun `sensitive command action requires confirmation before execution`() = runTest(testDispatcher) {
         val routine = AutomationRoutine(
             id = "r-cmd",
             name = "Run Shell",
@@ -102,7 +102,7 @@ class AutomationEngineTest {
     }
 
     @Test
-    fun `time window condition skips execution when current hour is outside range`() = runTest {
+    fun `time window condition skips execution when current hour is outside range`() = runTest(testDispatcher) {
         val routine = AutomationRoutine(
             id = "r-cond",
             name = "Daytime Alert",
