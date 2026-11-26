@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#142244" />
+      <stop offset="65%" stop-color="#0A0E1A" />
+      <stop offset="100%" stop-color="#060911" />
+    </radialGradient>
+    <linearGradient id="hexGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00E5FF" />
+      <stop offset="50%" stop-color="#2979FF" />
+      <stop offset="100%" stop-color="#7C4DFF" />
+    </linearGradient>
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E0F7FA" />
+      <stop offset="40%" stop-color="#00E5FF" />
+      <stop offset="85%" stop-color="#2979FF" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#7C4DFF" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="108" height="108" rx="24" fill="url(#bgGrad)" />
+  <circle cx="54" cy="54" r="36" fill="none" stroke="#00E5FF" stroke-opacity="0.22" stroke-width="1.2" stroke-dasharray="6 4" />
+  <polygon points="54,20 83.4,37 83.4,71 54,88 24.6,71 24.6,37" fill="#0D162B" fill-opacity="0.78" stroke="url(#hexGrad)" stroke-width="2.6" stroke-linejoin="round" />
+  <polygon points="54,28 76.5,41 76.5,67 54,80 31.5,67 31.5,41" fill="none" stroke="#2979FF" stroke-opacity="0.55" stroke-width="1.4" stroke-linejoin="round" />
+  <path d="M54 22 L54 30 M54 78 L54 86 M26.5 38 L33.5 42 M74.5 66 L81.5 70 M81.5 38 L74.5 42 M33.5 66 L26.5 70" stroke="#00E5FF" stroke-width="1.8" stroke-linecap="round" />
+  <circle cx="54" cy="54" r="18" fill="url(#coreGlow)" />
+  <circle cx="54" cy="54" r="12.5" fill="none" stroke="#00E5FF" stroke-width="2.2" stroke-dasharray="14 5 6 5" />
+  <circle cx="54" cy="54" r="6.5" fill="#00E5FF" />
+  <circle cx="54" cy="54" r="3" fill="#FFFFFF" />
+</svg>

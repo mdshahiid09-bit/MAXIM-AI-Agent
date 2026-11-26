@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <style name="Theme.Maxim" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Core MAXIM Dark / Jarvis Obsidian Palette -->
+        <item name="colorPrimary">#38BDF8</item>
+        <item name="colorOnPrimary">#003549</item>
+        <item name="colorPrimaryContainer">#004D68</item>
+        <item name="colorOnPrimaryContainer">#BCE9FF</item>
+
+        <item name="colorSecondary">#22D3EE</item>
+        <item name="colorOnSecondary">#00363E</item>
+        <item name="colorSecondaryContainer">#004E59</item>
+        <item name="colorOnSecondaryContainer">#A5F3FC</item>
+
+        <item name="colorTertiary">#818CF8</item>
+        <item name="colorOnTertiary">#1E1B4B</item>
+
+        <item name="colorSurface">#0A0E17</item>
+        <item name="colorOnSurface">#E2E8F0</item>
+        <item name="colorSurfaceVariant">#161F30</item>
+        <item name="colorOnSurfaceVariant">#94A3B8</item>
+        <item name="colorError">#F87171</item>
+        <item name="colorOnError">#450A0A</item>
+
+        <item name="android:colorBackground">#0A0E17</item>
+        <item name="android:windowBackground">#0A0E17</item>
+
+        <!-- Edge-to-Edge System Bars -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+    </style>
+
+</resources>

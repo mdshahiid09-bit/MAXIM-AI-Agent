@@ -1,0 +1,84 @@
+# Built application files
+*.apk
+*.aar
+*.ap_
+*.aab
+
+# Files for the ART/Dalvik VM
+*.dex
+
+# Java and Kotlin class files
+*.class
+
+# Generated files and build outputs
+bin/
+gen/
+out/
+release/
+build/
+**/build/
+**/ksp/
+**/kapt3/
+
+# Gradle files
+.gradle/
+gradle-app.setting
+.gradletasknamecache
+!gradle/wrapper/gradle-wrapper.jar
+!**/gradle/wrapper/gradle-wrapper.jar
+
+# Local configuration & secrets
+local.properties
+secrets.properties
+keystore.properties
+signing.properties
+*.jks
+*.keystore
+*.p12
+.env
+.env.*
+!.env.example
+google-services.json
+
+# Android Studio / IntelliJ IDEA
+*.iml
+.idea/
+!.idea/codeStyles/
+!.idea/inspectionProfiles/
+.navigation/
+captures/
+output.json
+
+# External native build / NDK / CMake
+.cxx/
+.externalNativeBuild/
+obj/
+
+# Proguard / R8 / Mapping files
+proguard/
+mapping.txt
+
+# Coverage & Test reports
+*.exec
+*.ec
+**/reports/
+**/test-results/
+
+# Logs, memory dumps & temp files
+*.log
+*.hprof
+*.tmp
+*.bak
+*~
+*.swp
+*.swo
+
+# OS / Editor artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+
+# Termux / local scratch
+.termux/
+scratch/

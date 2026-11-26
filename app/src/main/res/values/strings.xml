@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MAXIM</string>
+
+    <!-- Accessibility Service -->
+    <string name="accessibility_service_label">MAXIM Automation Service</string>
+    <string name="accessibility_service_summary">Lets MAXIM inspect on-screen UI context and execute voice-triggered device actions.</string>
+    <string name="accessibility_service_description">MAXIM uses Android Accessibility Services to read on-screen content when you request context-aware help and to perform hands-free taps, scrolling, text input, and navigation actions on your behalf. Screen data is only processed when you invoke an action and follows your configured privacy settings.</string>
+
+    <!-- Notification Listener Service -->
+    <string name="notification_listener_service_label">MAXIM Notification Access</string>
+    <string name="notification_listener_service_description">Allows MAXIM to read, summarize, prioritize, and dismiss incoming notifications when requested.</string>
+
+    <!-- Foreground Services -->
+    <string name="voice_service_label">MAXIM Voice Assistant</string>
+    <string name="voice_service_description">Keeps the MAXIM voice pipeline active for hands-free speech capture and real-time audio responses.</string>
+    <string name="voice_listening_notification_title">MAXIM Voice Active</string>
+    <string name="voice_listening_notification_text">Listening for voice commands</string>
+
+    <string name="download_service_label">MAXIM Download Manager</string>
+    <string name="download_service_description">Handles background downloads for local AI models, offline tools, and application updates.</string>
+    <string name="download_progress_notification_title">Downloading with MAXIM</string>
+
+    <!-- Notification Channels -->
+    <string name="channel_assistant_name">Assistant Alerts</string>
+    <string name="channel_assistant_description">Responses, reminders, and scheduled automation alerts from MAXIM.</string>
+    <string name="channel_voice_name">Voice Session</string>
+    <string name="channel_voice_description">Persistent status notification while MAXIM microphone capture is active.</string>
+    <string name="channel_downloads_name">Downloads</string>
+    <string name="channel_downloads_description">Progress and completion alerts for models, files, and updates.</string>
+    <string name="channel_updates_name">App Updates</string>
+    <string name="channel_updates_description">Notifications about available MAXIM updates and release notes.</string>
+</resources>

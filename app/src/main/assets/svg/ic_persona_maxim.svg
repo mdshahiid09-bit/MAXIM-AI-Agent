@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <defs>
+    <linearGradient id="maximGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00E5FF" />
+      <stop offset="100%" stop-color="#2979FF" />
+    </linearGradient>
+  </defs>
+  <circle cx="24" cy="24" r="22" fill="#0A0E1A" stroke="url(#maximGrad)" stroke-width="2" />
+  <polygon points="24,8 37.8,16 37.8,32 24,40 10.2,32 10.2,16" fill="#101A33" stroke="#00E5FF" stroke-width="1.6" stroke-linejoin="round" />
+  <path d="M16 30 V18 L24 25 L32 18 V30" fill="none" stroke="#00E5FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="24" cy="14" r="2" fill="#7C4DFF" />
+</svg>
