@@ -117,16 +117,16 @@ class ManageDownloadUseCase @Inject constructor(
             it.url == trimmedUrl && it.filePath == trimmedPath
         }
         if (existingDuplicate != null) {
-            return Result.success(existingDuplicate)
+            Result.success(existingDuplicate)
+        } else {
+            val created = downloadRepository.enqueue(
+                url = trimmedUrl,
+                fileName = trimmedName,
+                destinationPath = trimmedPath,
+                mimeType = mimeType,
+            )
+            Result.success(created)
         }
-
-        val created = downloadRepository.enqueue(
-            url = trimmedUrl,
-            fileName = trimmedName,
-            destinationPath = trimmedPath,
-            mimeType = mimeType,
-        )
-        Result.success(created)
     } catch (cancellation: CancellationException) {
         throw cancellation
     } catch (throwable: Throwable) {
