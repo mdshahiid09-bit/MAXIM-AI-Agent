@@ -284,7 +284,7 @@ class SettingsViewModel @Inject constructor(
     fun setPinLock(pin: String): Boolean {
         return try {
             appLockManager.setPin(pin)
-            markCategoryRecent(SettingsCategoryId.SECURITY)
+            viewModelScope.launch { markCategoryRecent(SettingsCategoryId.SECURITY) }
             showSnackbar("PIN lock configured")
             true
         } catch (t: IllegalArgumentException) {
@@ -296,7 +296,7 @@ class SettingsViewModel @Inject constructor(
     fun setPasswordLock(password: String): Boolean {
         return try {
             appLockManager.setPasswordLock(password)
-            markCategoryRecent(SettingsCategoryId.SECURITY)
+            viewModelScope.launch { markCategoryRecent(SettingsCategoryId.SECURITY) }
             showSnackbar("Password lock configured")
             true
         } catch (t: IllegalArgumentException) {
@@ -313,7 +313,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setLockTimeoutMs(timeoutMs: Long) {
         appLockManager.setLockTimeoutMs(timeoutMs)
-        markCategoryRecent(SettingsCategoryId.SECURITY)
+        viewModelScope.launch { markCategoryRecent(SettingsCategoryId.SECURITY) }
     }
 
     fun clearAllLocks() {
