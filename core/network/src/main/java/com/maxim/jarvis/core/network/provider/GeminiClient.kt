@@ -155,7 +155,10 @@ class GeminiClient(
         return response.models
             .filter { dto ->
                 dto.supportedGenerationMethods.isEmpty() ||
-                    dto.supportedGenerationMethods.contains("generateContent")
+                    dto.supportedGenerationMethods.any { method ->
+                        method.equals("generateContent", ignoreCase = true) ||
+                            method.equals("bidiGenerateContent", ignoreCase = true)
+                    }
             }
             .map { it.toModelInfo() }
     }

@@ -73,6 +73,40 @@ class ProvidersViewModel @Inject constructor(
             if (missing.isNotEmpty()) {
                 aiProviderRepository.insertAll(missing)
             }
+            val geminiProvider = (existing + missing).firstOrNull { it.type == ProviderType.Gemini }
+            if (geminiProvider != null) {
+                val existingGeminiModels = modelConfigRepository.getActiveByProvider(geminiProvider.id)
+                val existingIds = existingGeminiModels.map { it.modelId }.toSet()
+                val liveDefaults = listOf(
+                    ModelConfig(
+                        id = "${geminiProvider.id}_gemini-3.8-live",
+                        providerId = geminiProvider.id,
+                        modelId = "gemini-3.8-live",
+                        displayName = "Gemini 3.8 Live (Audio & Bidi)",
+                        taskType = TaskType.Fast,
+                        contextLength = 1_048_576,
+                        maxOutputTokens = 8_192,
+                        supportsStreaming = true,
+                        supportsToolCalls = true,
+                        supportsVision = true,
+                    ),
+                    ModelConfig(
+                        id = "${geminiProvider.id}_gemini-3.8-live-extended-thinking",
+                        providerId = geminiProvider.id,
+                        modelId = "gemini-3.8-live-extended-thinking",
+                        displayName = "Gemini 3.8 Live Extended Thinking",
+                        taskType = TaskType.Reasoning,
+                        contextLength = 1_048_576,
+                        maxOutputTokens = 16_384,
+                        supportsStreaming = true,
+                        supportsToolCalls = true,
+                        supportsVision = true,
+                    ),
+                ).filterNot { it.modelId in existingIds }
+                if (liveDefaults.isNotEmpty()) {
+                    modelConfigRepository.insertAll(liveDefaults)
+                }
+            }
         }
     }
 

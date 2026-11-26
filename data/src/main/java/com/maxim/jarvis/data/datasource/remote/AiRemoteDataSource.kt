@@ -8,6 +8,7 @@ import com.maxim.jarvis.core.network.model.ChatCompletionRequest
 import com.maxim.jarvis.core.network.model.ChatMessage
 import com.maxim.jarvis.core.network.model.FunctionCall
 import com.maxim.jarvis.core.network.model.FunctionDefinition
+import com.maxim.jarvis.core.network.model.GeminiLiveConstants
 import com.maxim.jarvis.core.network.model.ToolCall
 import com.maxim.jarvis.core.network.model.ToolDefinition
 import com.maxim.jarvis.core.security.SecureStorage
@@ -16,7 +17,9 @@ import com.maxim.jarvis.data.mapper.toNetworkConfig
 import com.maxim.jarvis.domain.model.AiProvider
 import com.maxim.jarvis.domain.model.Message
 import com.maxim.jarvis.domain.model.ModelConfig
+import com.maxim.jarvis.domain.model.ProviderType
 import com.maxim.jarvis.domain.model.Role
+import com.maxim.jarvis.domain.model.TaskType
 import com.maxim.jarvis.domain.repository.AiCompletionRequest
 import com.maxim.jarvis.domain.repository.AiCompletionResponse
 import com.maxim.jarvis.domain.repository.AiStreamChunk
@@ -208,7 +211,38 @@ class AiRemoteDataSource @Inject constructor(
     suspend fun fetchAvailableModels(provider: AiProvider): List<ModelConfig> {
         val apiKey = resolveApiKey(provider)
         val config = provider.toNetworkConfig(apiKey = apiKey)
-        return aiApiService.listModels(config).map { it.toDomainModelConfig(provider.id) }
+        val discovered = aiApiService.listModels(config).map { it.toDomainModelConfig(provider.id) }
+        if (provider.type != ProviderType.Gemini) {
+            return discovered
+        }
+        val builtInLiveModels = listOf(
+            ModelConfig(
+                id = "${provider.id}_${GeminiLiveConstants.MODEL_GEMINI_3_8_LIVE}",
+                providerId = provider.id,
+                modelId = GeminiLiveConstants.MODEL_GEMINI_3_8_LIVE,
+                displayName = "Gemini 3.8 Live (Audio & Bidi)",
+                taskType = TaskType.Fast,
+                contextLength = 1_048_576,
+                maxOutputTokens = 8_192,
+                supportsStreaming = true,
+                supportsToolCalls = true,
+                supportsVision = true,
+            ),
+            ModelConfig(
+                id = "${provider.id}_${GeminiLiveConstants.MODEL_GEMINI_3_8_LIVE_THINKING}",
+                providerId = provider.id,
+                modelId = GeminiLiveConstants.MODEL_GEMINI_3_8_LIVE_THINKING,
+                displayName = "Gemini 3.8 Live Extended Thinking",
+                taskType = TaskType.Reasoning,
+                contextLength = 1_048_576,
+                maxOutputTokens = 16_384,
+                supportsStreaming = true,
+                supportsToolCalls = true,
+                supportsVision = true,
+            ),
+        )
+        val existingIds = discovered.map { it.modelId }.toSet()
+        return discovered + builtInLiveModels.filterNot { it.modelId in existingIds }
     }
 
     private fun resolveApiKey(provider: AiProvider): String =

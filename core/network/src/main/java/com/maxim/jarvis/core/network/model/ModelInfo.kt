@@ -19,6 +19,7 @@ data class ModelInfo(
     val supportsStreaming: Boolean = true,
     val supportsToolCalls: Boolean = false,
     val supportsVision: Boolean = false,
+    val supportsBidiLive: Boolean = false,
     val providerType: ProviderType? = null,
 )
 
@@ -141,8 +142,10 @@ data class GeminiDiscoveryModelDto(
 ) {
     fun toModelInfo(): ModelInfo {
         val cleanId = name.removePrefix("models/")
-        val supportsChat = supportedGenerationMethods.contains("generateContent")
-        val supportsSse = supportedGenerationMethods.contains("streamGenerateContent")
+        val supportsChat = supportedGenerationMethods.any { it.equals("generateContent", ignoreCase = true) }
+        val supportsSse = supportedGenerationMethods.any { it.equals("streamGenerateContent", ignoreCase = true) }
+        val supportsBidi = supportedGenerationMethods.any { it.equals("bidiGenerateContent", ignoreCase = true) } ||
+            cleanId.contains("live", ignoreCase = true)
         return ModelInfo(
             id = cleanId,
             name = displayName ?: cleanId,
@@ -150,9 +153,10 @@ data class GeminiDiscoveryModelDto(
             ownedBy = "google",
             contextLength = inputTokenLimit,
             maxOutputTokens = outputTokenLimit,
-            supportsStreaming = supportsSse || supportsChat,
-            supportsToolCalls = supportsChat,
+            supportsStreaming = supportsSse || supportsChat || supportsBidi,
+            supportsToolCalls = supportsChat || supportsBidi,
             supportsVision = cleanId.contains("gemini", ignoreCase = true),
+            supportsBidiLive = supportsBidi,
             providerType = ProviderType.GEMINI,
         )
     }

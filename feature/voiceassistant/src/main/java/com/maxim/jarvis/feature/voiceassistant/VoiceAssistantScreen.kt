@@ -125,6 +125,7 @@ fun VoiceAssistantScreen(
         onPushToTalkRelease = viewModel::onPushToTalkRelease,
         onStopSpeakingOrSession = viewModel::stopSpeakingOrSession,
         onToggleContinuousMode = viewModel::toggleContinuousMode,
+        onToggleGeminiLive = viewModel::toggleGeminiLiveMode,
         onToggleWakeWord = viewModel::toggleWakeWord,
         onSelectLanguage = viewModel::selectLanguage,
         onSwitchPersona = viewModel::switchPersona,
@@ -146,6 +147,7 @@ fun VoiceAssistantContent(
     onPushToTalkRelease: () -> Unit,
     onStopSpeakingOrSession: () -> Unit,
     onToggleContinuousMode: () -> Unit,
+    onToggleGeminiLive: () -> Unit,
     onToggleWakeWord: () -> Unit,
     onSelectLanguage: (String) -> Unit,
     onSwitchPersona: (String) -> Unit,
@@ -385,6 +387,7 @@ fun VoiceAssistantContent(
                 VoiceHudControlDock(
                     phase = uiState.phase,
                     isContinuousMode = uiState.isContinuousMode,
+                    isGeminiLiveMode = uiState.isGeminiLiveMode,
                     isWakeWordEnabled = uiState.isWakeWordEnabled,
                     wakeWord = uiState.wakeWord,
                     hasMicPermission = uiState.hasMicrophonePermission,
@@ -393,6 +396,7 @@ fun VoiceAssistantContent(
                     onPushToTalkRelease = onPushToTalkRelease,
                     onStopClick = onStopSpeakingOrSession,
                     onToggleContinuous = onToggleContinuousMode,
+                    onToggleGeminiLive = onToggleGeminiLive,
                     onToggleWakeWord = onToggleWakeWord,
                 )
             }
@@ -529,6 +533,7 @@ private fun NoticeBannerCard(
 private fun VoiceHudControlDock(
     phase: VoiceAssistantPhase,
     isContinuousMode: Boolean,
+    isGeminiLiveMode: Boolean,
     isWakeWordEnabled: Boolean,
     wakeWord: String,
     hasMicPermission: Boolean,
@@ -537,6 +542,7 @@ private fun VoiceHudControlDock(
     onPushToTalkRelease: () -> Unit,
     onStopClick: () -> Unit,
     onToggleContinuous: () -> Unit,
+    onToggleGeminiLive: () -> Unit,
     onToggleWakeWord: () -> Unit,
 ) {
     val extendedColors = MaximTheme.extendedColors
@@ -547,6 +553,14 @@ private fun VoiceHudControlDock(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        HudModeChip(
+            label = if (isGeminiLiveMode) "Gemini 3.8 Live: ON" else "Gemini 3.8 Live",
+            icon = MaximIcons.Mic,
+            selected = isGeminiLiveMode,
+            enabled = hasMicPermission,
+            onClick = onToggleGeminiLive,
+            modifier = Modifier.fillMaxWidth(),
+        )
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),

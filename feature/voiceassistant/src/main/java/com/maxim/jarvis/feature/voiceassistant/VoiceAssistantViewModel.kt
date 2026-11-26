@@ -12,6 +12,7 @@ import com.maxim.jarvis.core.common.DateTimeUtil
 import com.maxim.jarvis.core.permissions.MaximPermission
 import com.maxim.jarvis.core.permissions.PermissionManager
 import com.maxim.jarvis.core.permissions.PermissionStatus
+import com.maxim.jarvis.core.voice.GeminiLiveVoiceSession
 import com.maxim.jarvis.core.voice.SpeechRecognizerManager
 import com.maxim.jarvis.core.voice.TextToSpeechManager
 import com.maxim.jarvis.core.voice.VoiceConversationManager
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -71,6 +73,7 @@ data class VoiceAssistantUiState(
     val detectedEmotion: ExpressiveEmotionState? = null,
     val amplitude: Float = 0f,
     val isContinuousMode: Boolean = false,
+    val isGeminiLiveMode: Boolean = false,
     val isWakeWordEnabled: Boolean = false,
     val wakeWord: String = Constants.DEFAULT_WAKE_WORD,
     val wakeWordNotice: String? = null,
@@ -107,6 +110,7 @@ data class VoiceAssistantUiState(
 @HiltViewModel
 class VoiceAssistantViewModel @Inject constructor(
     private val voiceConversationManager: VoiceConversationManager,
+    private val geminiLiveVoiceSession: GeminiLiveVoiceSession,
     private val speechRecognizerManager: SpeechRecognizerManager,
     private val textToSpeechManager: TextToSpeechManager,
     private val personaManager: PersonaManager,
@@ -136,56 +140,84 @@ class VoiceAssistantViewModel @Inject constructor(
 
     private fun observeVoicePipeline() {
         viewModelScope.launch {
-            voiceConversationManager.sessionState.collect { sessionState ->
-                val phase = when (sessionState) {
+            combine(
+                voiceConversationManager.sessionState,
+                geminiLiveVoiceSession.isActive,
+                geminiLiveVoiceSession.sessionState,
+            ) { stdState, liveActive, liveState ->
+                val effective = if (liveActive) liveState else stdState
+                val phase = when (effective) {
                     VoiceSessionState.Idle -> VoiceAssistantPhase.Idle
                     VoiceSessionState.Listening -> VoiceAssistantPhase.Listening
                     VoiceSessionState.Processing -> VoiceAssistantPhase.Thinking
                     VoiceSessionState.Speaking -> VoiceAssistantPhase.Speaking
                 }
-                _uiState.update { it.copy(phase = phase) }
+                liveActive to phase
+            }.collect { (liveActive, phase) ->
+                _uiState.update { it.copy(isGeminiLiveMode = liveActive, phase = phase) }
             }
         }
 
         viewModelScope.launch {
             voiceConversationManager.audioAmplitude.collect { amp ->
-                _uiState.update { it.copy(amplitude = amp) }
+                if (!geminiLiveVoiceSession.isActive.value) {
+                    _uiState.update { it.copy(amplitude = amp) }
+                }
+            }
+        }
+
+        viewModelScope.launch {
+            geminiLiveVoiceSession.audioAmplitude.collect { amp ->
+                if (geminiLiveVoiceSession.isActive.value) {
+                    _uiState.update { it.copy(amplitude = amp) }
+                }
             }
         }
 
         viewModelScope.launch {
             voiceConversationManager.partialTranscript.collect { partial ->
-                _uiState.update { it.copy(partialText = partial) }
+                if (!geminiLiveVoiceSession.isActive.value) {
+                    _uiState.update { it.copy(partialText = partial) }
+                }
+            }
+        }
+
+        viewModelScope.launch {
+            geminiLiveVoiceSession.partialTranscript.collect { partial ->
+                if (geminiLiveVoiceSession.isActive.value) {
+                    _uiState.update { it.copy(partialText = partial) }
+                }
             }
         }
 
         viewModelScope.launch {
             voiceConversationManager.lastTranscript.collect { finalText ->
-                _uiState.update { it.copy(finalText = finalText) }
+                if (!geminiLiveVoiceSession.isActive.value) {
+                    _uiState.update { it.copy(finalText = finalText) }
+                }
+            }
+        }
+
+        viewModelScope.launch {
+            geminiLiveVoiceSession.lastTranscript.collect { finalText ->
+                if (geminiLiveVoiceSession.isActive.value) {
+                    _uiState.update { it.copy(finalText = finalText) }
+                }
             }
         }
 
         viewModelScope.launch {
             voiceConversationManager.lastResponse.collect { response ->
-                val emotionState = if (response.isNotBlank()) {
-                    emotionEngine.analyzeContext(response)
-                } else {
-                    null
+                if (!geminiLiveVoiceSession.isActive.value) {
+                    updateResponseAndHistory(response)
                 }
-                _uiState.update { state ->
-                    val updatedHistory = appendTranscriptIfComplete(
-                        current = state.transcriptHistory,
-                        userText = state.finalText,
-                        assistantText = response,
-                        emotionState = emotionState,
-                        personaName = state.activePersona.displayName,
-                        phase = state.phase,
-                    )
-                    state.copy(
-                        responseText = response,
-                        detectedEmotion = emotionState,
-                        transcriptHistory = updatedHistory,
-                    )
+            }
+        }
+
+        viewModelScope.launch {
+            geminiLiveVoiceSession.lastResponse.collect { response ->
+                if (geminiLiveVoiceSession.isActive.value) {
+                    updateResponseAndHistory(response)
                 }
             }
         }
@@ -198,7 +230,17 @@ class VoiceAssistantViewModel @Inject constructor(
 
         viewModelScope.launch {
             voiceConversationManager.statusNotice.collect { notice ->
-                _uiState.update { it.copy(statusNotice = notice) }
+                if (!geminiLiveVoiceSession.isActive.value) {
+                    _uiState.update { it.copy(statusNotice = notice) }
+                }
+            }
+        }
+
+        viewModelScope.launch {
+            geminiLiveVoiceSession.statusNotice.collect { notice ->
+                if (notice != null || geminiLiveVoiceSession.isActive.value) {
+                    _uiState.update { it.copy(statusNotice = notice) }
+                }
             }
         }
 
@@ -212,6 +254,29 @@ class VoiceAssistantViewModel @Inject constructor(
             textToSpeechManager.capabilityNotice.collect { notice ->
                 _uiState.update { it.copy(ttsCapabilityNotice = notice) }
             }
+        }
+    }
+
+    private fun updateResponseAndHistory(response: String) {
+        val emotionState = if (response.isNotBlank()) {
+            emotionEngine.analyzeContext(response)
+        } else {
+            null
+        }
+        _uiState.update { state ->
+            val updatedHistory = appendTranscriptIfComplete(
+                current = state.transcriptHistory,
+                userText = state.finalText,
+                assistantText = response,
+                emotionState = emotionState,
+                personaName = state.activePersona.displayName,
+                phase = state.phase,
+            )
+            state.copy(
+                responseText = response,
+                detectedEmotion = emotionState,
+                transcriptHistory = updatedHistory,
+            )
         }
     }
 
@@ -310,6 +375,11 @@ class VoiceAssistantViewModel @Inject constructor(
             return
         }
 
+        if (geminiLiveVoiceSession.isActive.value) {
+            geminiLiveVoiceSession.stop()
+            return
+        }
+
         when (_uiState.value.phase) {
             VoiceAssistantPhase.Idle -> {
                 if (wakeWordDetector.isActive.value) {
@@ -356,7 +426,29 @@ class VoiceAssistantViewModel @Inject constructor(
      * Immediately interrupts active speech output or cancels an in-flight voice turn.
      */
     fun stopSpeakingOrSession() {
+        geminiLiveVoiceSession.stop()
         voiceConversationManager.stopSession()
+    }
+
+    /**
+     * Toggles full-duplex Gemini 3.8 Live (`BidiGenerateContent`) voice streaming.
+     */
+    fun toggleGeminiLiveMode() {
+        if (!permissionManager.isGranted(MaximPermission.Microphone)) {
+            refreshPermissionState()
+            return
+        }
+        if (geminiLiveVoiceSession.isActive.value) {
+            geminiLiveVoiceSession.stop()
+            return
+        }
+        if (wakeWordDetector.isActive.value) {
+            wakeWordDetector.stop()
+        }
+        voiceConversationManager.stopSession()
+        viewModelScope.launch {
+            geminiLiveVoiceSession.start()
+        }
     }
 
     /**
