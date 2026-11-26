@@ -92,7 +92,7 @@ class MemoryViewModelTest {
         settingsRepository = mockk(relaxed = true) {
             every { observeSettings() } returns settingsFlow
             coEvery { getSettings() } answers { settingsFlow.value }
-            coEvery { updateSettings(any<suspend (AppSettings) -> AppSettings>()) } coAnswers {
+            coEvery { updateSettings(any<(AppSettings) -> AppSettings>()) } coAnswers {
                 val transform = firstArg<(AppSettings) -> AppSettings>()
                 settingsFlow.value = transform(settingsFlow.value)
             }
@@ -123,7 +123,7 @@ class MemoryViewModelTest {
     }
 
     @Test
-    fun `toggling long-term and short-term memory updates settings state`() = runTest {
+    fun `toggling long-term and short-term memory updates settings state`() = runTest(testDispatcher) {
         val job = launch { viewModel.uiState.collect() }
 
         assertTrue(viewModel.uiState.value.longTermMemoryEnabled)
@@ -139,7 +139,7 @@ class MemoryViewModelTest {
     }
 
     @Test
-    fun `search query and category tabs filter memories accurately`() = runTest {
+    fun `search query and category tabs filter memories accurately`() = runTest(testDispatcher) {
         val job = launch { viewModel.uiState.collect() }
 
         assertEquals(2, viewModel.uiState.value.filteredMemories.size)
@@ -157,7 +157,7 @@ class MemoryViewModelTest {
     }
 
     @Test
-    fun `per-persona toggle updates extraPreferences for that persona`() = runTest {
+    fun `per-persona toggle updates extraPreferences for that persona`() = runTest(testDispatcher) {
         val job = launch { viewModel.uiState.collect() }
 
         viewModel.setPersonaMemoryEnabled("persona_kelly_companion", false)
@@ -169,7 +169,7 @@ class MemoryViewModelTest {
     }
 
     @Test
-    fun `saving manual memory and deleting memory delegate to manager and repository`() = runTest {
+    fun `saving manual memory and deleting memory delegate to manager and repository`() = runTest(testDispatcher) {
         val job = launch { viewModel.uiState.collect() }
 
         viewModel.saveManualMemory(
@@ -199,7 +199,7 @@ class MemoryViewModelTest {
     }
 
     @Test
-    fun `export and import backup emit export event and import memories`() = runTest {
+    fun `export and import backup emit export event and import memories`() = runTest(testDispatcher) {
         val job = launch { viewModel.uiState.collect() }
 
         viewModel.exportBackupJson()

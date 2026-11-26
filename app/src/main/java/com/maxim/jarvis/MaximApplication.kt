@@ -2,6 +2,8 @@ package com.maxim.jarvis
 
 import android.app.Application
 import android.util.Log
+import androidx.hilt.work.HiltWorkerFactory
+import androidx.work.Configuration
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -24,10 +26,18 @@ import javax.inject.Inject
  * using the application's shared [OkHttpClient] instance.
  */
 @HiltAndroidApp
-class MaximApplication : Application(), SingletonImageLoader.Factory {
+class MaximApplication : Application(), SingletonImageLoader.Factory, Configuration.Provider {
 
     @Inject
     lateinit var okHttpClientLazy: Lazy<OkHttpClient>
+
+    @Inject
+    lateinit var workerFactory: HiltWorkerFactory
+
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder()
+            .setWorkerFactory(workerFactory)
+            .build()
 
     override fun onCreate() {
         super.onCreate()

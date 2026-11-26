@@ -16,6 +16,11 @@
 -keepclasseswithmembers class com.maxim.jarvis.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
+-keepclassmembers,allowobfuscation class com.maxim.jarvis.core.navigation.MaximRoute** {
+    *** INSTANCE;
+}
+-keep class com.maxim.jarvis.core.navigation.MaximRoute** { *; }
+-keep class com.maxim.jarvis.core.network.model.** { *; }
 
 # Keep Retrofit service interfaces and annotations
 -keepattributes Signature, Exceptions

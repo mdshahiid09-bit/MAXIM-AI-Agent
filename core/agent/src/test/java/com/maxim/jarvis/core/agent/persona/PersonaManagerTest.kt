@@ -2,7 +2,9 @@ package com.maxim.jarvis.core.agent.persona
 
 import com.maxim.jarvis.domain.model.ChatMode
 import com.maxim.jarvis.domain.model.UserProfile
+import com.maxim.jarvis.domain.repository.ConversationRepository
 import com.maxim.jarvis.domain.repository.PersonaRepository
+import com.maxim.jarvis.domain.repository.SettingsRepository
 import com.maxim.jarvis.domain.usecase.SwitchPersonaUseCase
 import io.mockk.coEvery
 import io.mockk.every
@@ -18,10 +20,19 @@ import org.junit.Test
 
 class PersonaManagerTest {
 
+    private val kellyActive = DefaultPersonas.KELLY.copy(isActive = true)
     private val personaRepository = mockk<PersonaRepository>(relaxed = true) {
         every { observeActive() } returns flowOf(DefaultPersonas.MAXIM)
+        coEvery { getPersonaWithInstructions(DefaultPersonas.KELLY_ID) } returns kellyActive
+        coEvery { getById(DefaultPersonas.KELLY_ID) } returns kellyActive
     }
-    private val switchPersonaUseCase = mockk<SwitchPersonaUseCase>()
+    private val settingsRepository = mockk<SettingsRepository>(relaxed = true)
+    private val conversationRepository = mockk<ConversationRepository>(relaxed = true)
+    private val switchPersonaUseCase = SwitchPersonaUseCase(
+        personaRepository = personaRepository,
+        settingsRepository = settingsRepository,
+        conversationRepository = conversationRepository,
+    )
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 
     @Test
@@ -43,9 +54,6 @@ class PersonaManagerTest {
 
     @Test
     fun `switchPersona updates activePersona state`() = runTest {
-        coEvery { switchPersonaUseCase.invoke(DefaultPersonas.KELLY_ID, null) } returns
-            Result.success(DefaultPersonas.KELLY.copy(isActive = true))
-
         val manager = PersonaManager(personaRepository, switchPersonaUseCase, scope)
         val result = manager.switchPersona(DefaultPersonas.KELLY_ID)
 

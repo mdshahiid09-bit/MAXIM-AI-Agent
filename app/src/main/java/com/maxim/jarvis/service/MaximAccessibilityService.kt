@@ -9,6 +9,8 @@ import android.os.Build
 import android.os.Bundle
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import com.maxim.jarvis.core.agent.accessibility.AccessibilityServiceBridge
+import com.maxim.jarvis.core.agent.accessibility.AccessibleNodeInfo
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -16,6 +18,7 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.suspendCancellableCoroutine
 import timber.log.Timber
 import kotlin.coroutines.resume
+import com.maxim.jarvis.core.agent.accessibility.AccessibilityController as AgentAccessibilityController
 
 /**
  * Accessibility service enabling MAXIM to inspect on-screen UI context,
@@ -28,27 +31,101 @@ class MaximAccessibilityService : AccessibilityService() {
     @InstallIn(SingletonComponent::class)
     interface AccessibilityEntryPoint {
         fun accessibilityController(): AccessibilityController
+        fun agentAccessibilityController(): AgentAccessibilityController
     }
 
-    private val controller: AccessibilityController by lazy {
+    private val entryPoint: AccessibilityEntryPoint by lazy {
         EntryPointAccessors.fromApplication(
             applicationContext,
             AccessibilityEntryPoint::class.java,
-        ).accessibilityController()
+        )
+    }
+
+    private val controller: AccessibilityController by lazy {
+        entryPoint.accessibilityController()
+    }
+
+    private val agentController: AgentAccessibilityController by lazy {
+        entryPoint.agentAccessibilityController()
+    }
+
+    @Volatile
+    private var lastSummaryUpdateMs: Long = 0L
+
+    private val serviceBridge = object : AccessibilityServiceBridge {
+        override fun performTap(x: Float, y: Float): Boolean =
+            dispatchImmediateStrokeGesture(buildTapStroke(x, y, 100L))
+
+        override fun performSwipe(
+            startX: Float,
+            startY: Float,
+            endX: Float,
+            endY: Float,
+            durationMs: Long,
+        ): Boolean = dispatchImmediateStrokeGesture(
+            buildSwipeStroke(startX, startY, endX, endY, durationMs),
+        )
+
+        override fun performScroll(forward: Boolean): Boolean =
+            dispatchImmediateStrokeGesture(
+                buildScrollStroke(
+                    direction = if (forward) ScrollDirection.DOWN else ScrollDirection.UP,
+                    distancePx = 600f,
+                ),
+            )
+
+        override fun performTypeText(text: String): Boolean = injectNodeText(text = text)
+
+        override fun readVisibleNodes(): List<AccessibleNodeInfo> {
+            val root = readSafeUiTree(maxDepth = 8) ?: return emptyList()
+            val out = mutableListOf<AccessibleNodeInfo>()
+            flattenUiNodes(root, out, MAX_EXPORTED_NODES)
+            return out
+        }
+
+        override fun summarizeScreen(): String? {
+            val root = rootInActiveWindow
+            val pkg = try {
+                root?.packageName?.toString()
+            } finally {
+                if (root != null) safeRecycle(root)
+            }
+            val nodes = readVisibleNodes()
+            val labels = nodes
+                .mapNotNull { info ->
+                    info.text.ifBlank { info.contentDescription }.takeIf { it.isNotBlank() }
+                }
+                .distinct()
+                .take(12)
+            if (pkg.isNullOrBlank() && labels.isEmpty()) return null
+            return buildString {
+                if (!pkg.isNullOrBlank()) append("App: $pkg")
+                if (labels.isNotEmpty()) {
+                    if (isNotEmpty()) append(" | ")
+                    append("Visible: ${labels.joinToString(", ")}")
+                }
+            }
+        }
     }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         controller.attachService(this)
+        agentController.attachService(serviceBridge)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null) return
         val pkg = event.packageName?.toString()
+        val nowMs = System.currentTimeMillis()
         controller.onWindowEvent(
             packageName = pkg,
-            timestampMs = System.currentTimeMillis(),
+            timestampMs = nowMs,
         )
+        if (nowMs - lastSummaryUpdateMs >= SUMMARY_THROTTLE_MS) {
+            lastSummaryUpdateMs = nowMs
+            agentController.updateScreenSummary(serviceBridge.summarizeScreen())
+        }
     }
 
     override fun onInterrupt() {
@@ -57,11 +134,13 @@ class MaximAccessibilityService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         controller.detachService(this)
+        agentController.detachService()
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
         controller.detachService(this)
+        agentController.detachService()
         super.onDestroy()
     }
 
@@ -78,14 +157,7 @@ class MaximAccessibilityService : AccessibilityService() {
         x: Float,
         y: Float,
         durationMs: Long = 100L,
-    ): Boolean {
-        val safeDuration = durationMs.coerceIn(MIN_GESTURE_DURATION_MS, MAX_GESTURE_DURATION_MS)
-        val path = Path().apply {
-            moveTo(x.coerceAtLeast(0f), y.coerceAtLeast(0f))
-        }
-        val stroke = GestureDescription.StrokeDescription(path, 0L, safeDuration)
-        return dispatchSingleStrokeGesture(stroke)
-    }
+    ): Boolean = dispatchSingleStrokeGesture(buildTapStroke(x, y, durationMs))
 
     suspend fun dispatchSwipe(
         startX: Float,
@@ -93,20 +165,46 @@ class MaximAccessibilityService : AccessibilityService() {
         endX: Float,
         endY: Float,
         durationMs: Long = 300L,
-    ): Boolean {
+    ): Boolean = dispatchSingleStrokeGesture(
+        buildSwipeStroke(startX, startY, endX, endY, durationMs),
+    )
+
+    suspend fun dispatchScroll(
+        direction: ScrollDirection,
+        distancePx: Float = 600f,
+    ): Boolean = dispatchSingleStrokeGesture(buildScrollStroke(direction, distancePx))
+
+    private fun buildTapStroke(
+        x: Float,
+        y: Float,
+        durationMs: Long,
+    ): GestureDescription.StrokeDescription {
+        val safeDuration = durationMs.coerceIn(MIN_GESTURE_DURATION_MS, MAX_GESTURE_DURATION_MS)
+        val path = Path().apply {
+            moveTo(x.coerceAtLeast(0f), y.coerceAtLeast(0f))
+        }
+        return GestureDescription.StrokeDescription(path, 0L, safeDuration)
+    }
+
+    private fun buildSwipeStroke(
+        startX: Float,
+        startY: Float,
+        endX: Float,
+        endY: Float,
+        durationMs: Long,
+    ): GestureDescription.StrokeDescription {
         val safeDuration = durationMs.coerceIn(MIN_GESTURE_DURATION_MS, MAX_GESTURE_DURATION_MS)
         val path = Path().apply {
             moveTo(startX.coerceAtLeast(0f), startY.coerceAtLeast(0f))
             lineTo(endX.coerceAtLeast(0f), endY.coerceAtLeast(0f))
         }
-        val stroke = GestureDescription.StrokeDescription(path, 0L, safeDuration)
-        return dispatchSingleStrokeGesture(stroke)
+        return GestureDescription.StrokeDescription(path, 0L, safeDuration)
     }
 
-    suspend fun dispatchScroll(
+    private fun buildScrollStroke(
         direction: ScrollDirection,
-        distancePx: Float = 600f,
-    ): Boolean {
+        distancePx: Float,
+    ): GestureDescription.StrokeDescription {
         val metrics = resources.displayMetrics
         val centerX = metrics.widthPixels / 2f
         val centerY = metrics.heightPixels / 2f
@@ -114,10 +212,43 @@ class MaximAccessibilityService : AccessibilityService() {
         val half = clampedDistance / 2f
 
         return when (direction) {
-            ScrollDirection.DOWN -> dispatchSwipe(centerX, centerY + half, centerX, (centerY - half).coerceAtLeast(0f))
-            ScrollDirection.UP -> dispatchSwipe(centerX, (centerY - half).coerceAtLeast(0f), centerX, centerY + half)
-            ScrollDirection.RIGHT -> dispatchSwipe(centerX + half, centerY, (centerX - half).coerceAtLeast(0f), centerY)
-            ScrollDirection.LEFT -> dispatchSwipe((centerX - half).coerceAtLeast(0f), centerY, centerX + half, centerY)
+            ScrollDirection.DOWN -> buildSwipeStroke(centerX, centerY + half, centerX, (centerY - half).coerceAtLeast(0f), 300L)
+            ScrollDirection.UP -> buildSwipeStroke(centerX, (centerY - half).coerceAtLeast(0f), centerX, centerY + half, 300L)
+            ScrollDirection.RIGHT -> buildSwipeStroke(centerX + half, centerY, (centerX - half).coerceAtLeast(0f), centerY, 300L)
+            ScrollDirection.LEFT -> buildSwipeStroke((centerX - half).coerceAtLeast(0f), centerY, centerX + half, centerY, 300L)
+        }
+    }
+
+    private fun dispatchImmediateStrokeGesture(
+        stroke: GestureDescription.StrokeDescription,
+    ): Boolean {
+        val gesture = GestureDescription.Builder()
+            .addStroke(stroke)
+            .build()
+        return dispatchGesture(gesture, null, null)
+    }
+
+    private fun flattenUiNodes(
+        node: UiTreeNode,
+        out: MutableList<AccessibleNodeInfo>,
+        limit: Int,
+    ) {
+        if (out.size >= limit) return
+        val text = node.text.orEmpty()
+        val desc = node.contentDescription.orEmpty()
+        if (text.isNotBlank() || desc.isNotBlank() || node.isClickable || node.isEditable) {
+            out += AccessibleNodeInfo(
+                text = text,
+                contentDescription = desc,
+                className = node.className.orEmpty(),
+                isClickable = node.isClickable,
+                isEditable = node.isEditable,
+                boundsSummary = node.boundsInScreen.toShortString(),
+            )
+        }
+        for (child in node.children) {
+            if (out.size >= limit) break
+            flattenUiNodes(child, out, limit)
         }
     }
 
@@ -351,5 +482,7 @@ class MaximAccessibilityService : AccessibilityService() {
         const val MAX_GESTURE_DURATION_MS = 10_000L
         const val MAX_ALLOWED_TREE_DEPTH = 24
         const val MAX_CHILDREN_PER_NODE = 64
+        const val MAX_EXPORTED_NODES = 60
+        const val SUMMARY_THROTTLE_MS = 500L
     }
 }

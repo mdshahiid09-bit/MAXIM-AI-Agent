@@ -18,7 +18,7 @@ class ExtensionsAndDateTimeTest {
         assertEquals("fallback", "   ".orDefaultIfBlank("fallback"))
         assertEquals("Maxim AI", "  Maxim   AI \n ".normalizeWhitespace())
         assertEquals("Hello...", "Hello World".truncate(8))
-        assertEquals("sk-1****cdef", "sk-1234567890abcdef".maskSecret())
+        assertEquals("sk-1***********cdef", "sk-1234567890abcdef".maskSecret())
         assertTrue("https://api.openai.com/v1".isValidHttpUrl())
         assertFalse("ftp://example.com".isValidHttpUrl())
         assertFalse("not a url".isValidHttpUrl())

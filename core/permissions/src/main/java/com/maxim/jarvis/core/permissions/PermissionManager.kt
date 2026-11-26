@@ -475,7 +475,7 @@ class PermissionManager internal constructor(
         private const val PREFS_NAME = "maxim_permission_prefs"
         private const val KEY_REQUESTED_PREFIX = "requested_"
         private const val NOTIFICATION_LISTENER_SERVICE_CLASS =
-            "com.maxim.jarvis.core.notifications.MaximNotificationListenerService"
+            "com.maxim.jarvis.service.MaximNotificationListenerService"
 
         @SuppressLint("InlinedApi")
         internal fun runtimePermissionsForSdk(

@@ -140,6 +140,6 @@ class UpdateRepositoryImpl @Inject constructor(
             .map { it.toIntOrNull() ?: 0 }
 
     companion object {
-        private const val DEFAULT_VERSION_NAME = "1.0.0"
+        private const val DEFAULT_VERSION_NAME = "1.0.1"
     }
 }

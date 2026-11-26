@@ -285,8 +285,8 @@ class DownloadManager @Inject constructor(
         }
     }
 
-    private fun probeAcceptRanges(url: String): Boolean {
-        return try {
+    private suspend fun probeAcceptRanges(url: String): Boolean = withContext(ioDispatcher) {
+        try {
             val headRequest = Request.Builder()
                 .url(url)
                 .head()
@@ -305,13 +305,13 @@ class DownloadManager @Inject constructor(
         downloadedBytes: Long,
         totalBytes: Long,
     ) {
-        if (!notificationHelper.hasNotificationPermission()) return
         val progress = if (totalBytes > 0L) {
             ((downloadedBytes * 100L) / totalBytes).toInt().coerceIn(0, 100)
         } else {
             0
         }
-        notificationHelper.buildDownloadNotification(
+        notificationHelper.showDownloadProgressNotification(
+            notificationId = notificationIdFor(download.id),
             title = download.fileName,
             progress = progress,
             indeterminate = totalBytes <= 0L,

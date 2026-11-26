@@ -30,8 +30,8 @@ import com.maxim.jarvis.domain.model.VoiceConfig
 import com.maxim.jarvis.domain.repository.AutomationRepository
 import com.maxim.jarvis.domain.repository.SettingsRepository
 import com.maxim.jarvis.domain.repository.UpdateRepository
-import dagger.hilt.android.lifecycle.ApplicationContext
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -86,8 +86,8 @@ data class SettingsUiState(
     val searchQuery: String = "",
     val pinnedCategories: Set<String> = emptySet(),
     val recentCategories: List<String> = emptyList(),
-    val currentAppVersion: String = "1.0.0",
-    val currentVersionCode: Int = 1,
+    val currentAppVersion: String = "1.0.1",
+    val currentVersionCode: Int = 2,
     val shizukuInstalled: Boolean = false,
     val exportedBackupJson: String? = null,
     val snackbarMessage: String? = null,
@@ -178,8 +178,8 @@ class SettingsViewModel @Inject constructor(
 
     private fun loadDiagnostics() {
         viewModelScope.launch(ioDispatcher) {
-            val version = runCatching { updateRepository.getCurrentAppVersion() }.getOrDefault("1.0.0")
-            val versionCode = runCatching { updateRepository.getCurrentVersionCode() }.getOrDefault(1)
+            val version = runCatching { updateRepository.getCurrentAppVersion() }.getOrDefault("1.0.1")
+            val versionCode = runCatching { updateRepository.getCurrentVersionCode() }.getOrDefault(2)
             val shizuku = isPackageInstalled("moe.shizuku.privileged.api")
             _uiState.update {
                 it.copy(

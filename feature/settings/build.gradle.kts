@@ -62,6 +62,7 @@ dependencies {
     ksp(libs.hilt.compiler)
 
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.androidx.biometric)
     implementation(libs.timber)
 
     debugImplementation(libs.compose.ui.tooling.core)

@@ -144,9 +144,9 @@ fun AppLockGateScreen(
                 .fillMaxSize()
                 .background(
                     brush = if (extendedColors.isDark) {
-                        MaximGradients.BackgroundDark
+                        MaximGradients.DarkBackdrop
                     } else {
-                        MaximGradients.BackgroundLight
+                        MaximGradients.LightBackdrop
                     },
                 )
                 .safeDrawingPadding()

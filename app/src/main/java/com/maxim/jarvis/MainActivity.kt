@@ -54,6 +54,7 @@ import com.maxim.jarvis.core.navigation.navigateToTerminal
 import com.maxim.jarvis.core.navigation.navigateToUpdateCenter
 import com.maxim.jarvis.core.navigation.navigateToVoiceAssistant
 import com.maxim.jarvis.core.navigation.safePopBackStack
+import com.maxim.jarvis.core.notifications.NotificationHelper
 import com.maxim.jarvis.domain.model.ThemeMode
 import com.maxim.jarvis.feature.activity.ActivityScreen
 import com.maxim.jarvis.feature.chat.ChatDetailScreen
@@ -141,6 +142,7 @@ class MainActivity : AppCompatActivity() {
 
         onBackPressedDispatcher.addCallback(this, backPressedCallback)
         logDeepLinkIfPresent(intent, source = "onCreate")
+        pendingDeepLinkIntent = intent
 
         setContent {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -158,8 +160,27 @@ class MainActivity : AppCompatActivity() {
                     return@LaunchedEffect
                 }
                 val deepLinkIntent = pendingDeepLinkIntent ?: return@LaunchedEffect
-                val handled = controller.handleDeepLink(deepLinkIntent)
-                Timber.d("Warm deep link dispatched (handled=%s)", handled)
+                val routeExtra = deepLinkIntent.getStringExtra(NotificationHelper.EXTRA_DEEP_LINK_ROUTE)
+                val handled = when (routeExtra) {
+                    "voice" -> {
+                        controller.navigateToVoiceAssistant()
+                        true
+                    }
+                    "downloads" -> {
+                        controller.navigateToDownloads()
+                        true
+                    }
+                    "update_center" -> {
+                        controller.navigateToUpdateCenter()
+                        true
+                    }
+                    "automation" -> {
+                        controller.navigateToSettingsSection("automation")
+                        true
+                    }
+                    else -> controller.handleDeepLink(deepLinkIntent)
+                }
+                Timber.d("Deep link dispatched (route=%s, handled=%s)", routeExtra, handled)
                 pendingDeepLinkIntent = null
             }
 

@@ -39,7 +39,6 @@ class NotificationHelper @Inject constructor(
      * Registers all MAXIM notification channels on Android 8.0+ (API 26+).
      */
     fun ensureChannelsCreated() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val systemManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
             ?: return
 
@@ -176,6 +175,30 @@ class NotificationHelper @Inject constructor(
             .setProgress(maxProgress, clampedProgress, indeterminate)
             .setContentIntent(createLaunchPendingIntent(Constants.NotificationIds.DOWNLOAD_SERVICE, "downloads"))
             .build()
+    }
+
+    /**
+     * Posts or updates a download progress notification when notification permission is granted.
+     */
+    @SuppressLint("MissingPermission")
+    fun showDownloadProgressNotification(
+        notificationId: Int,
+        title: String,
+        progress: Int,
+        maxProgress: Int = 100,
+        indeterminate: Boolean = false,
+        statusText: String? = null,
+    ): Boolean {
+        if (!hasNotificationPermission()) return false
+        val notification = buildDownloadNotification(
+            title = title,
+            progress = progress,
+            maxProgress = maxProgress,
+            indeterminate = indeterminate,
+            statusText = statusText,
+        )
+        notificationManager.notify(notificationId, notification)
+        return true
     }
 
     /**

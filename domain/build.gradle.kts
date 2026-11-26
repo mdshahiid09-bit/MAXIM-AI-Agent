@@ -17,7 +17,7 @@ kotlin {
 
 dependencies {
     implementation(libs.kotlinx.coroutines.core)
-    implementation(libs.kotlinx.datetime)
+    api(libs.kotlinx.datetime)
     implementation(libs.javax.inject)
 
     testImplementation(libs.bundles.unit.testing)

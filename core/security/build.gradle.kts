@@ -41,7 +41,7 @@ dependencies {
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.security.crypto)
-    implementation(libs.androidx.biometric)
+    api(libs.androidx.biometric)
     implementation(libs.datastore.preferences)
 
     implementation(libs.kotlinx.coroutines.core)
