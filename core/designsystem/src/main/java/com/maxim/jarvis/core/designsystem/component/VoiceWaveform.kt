@@ -44,7 +44,7 @@ fun VoiceWaveform(
     minBarFraction: Float = 0.10f,
     primaryColor: Color = MaximColors.Cyan,
     secondaryColor: Color = MaximColors.ElectricBlue,
-    glowColor: Color = MaximColors.CyanGlow,
+    glowColor: Color = MaximColors.GlowCyan,
     mirrored: Boolean = true,
 ) {
     val safeBarCount = barCount.coerceAtLeast(1)
@@ -207,7 +207,7 @@ fun ReactiveVoiceWaveform(
     barSpacing: Dp = 4.dp,
     primaryColor: Color = MaximColors.Cyan,
     secondaryColor: Color = MaximColors.ElectricBlue,
-    glowColor: Color = MaximColors.CyanGlow,
+    glowColor: Color = MaximColors.GlowCyan,
     mirrored: Boolean = true,
 ) {
     val safeBarCount = barCount.coerceAtLeast(1)

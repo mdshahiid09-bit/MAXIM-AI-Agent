@@ -158,6 +158,12 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <!-- WorkManager SystemForegroundService override for lint SpecifyForegroundServiceType -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
+
         <!-- Boot and app-update receiver to restore scheduled tasks and state -->
         <receiver
             android:name=".receiver.BootReceiver"

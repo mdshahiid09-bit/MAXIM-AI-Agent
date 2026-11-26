@@ -101,13 +101,15 @@ class SettingsDataStore @Inject constructor(
             prefs[Keys.USER_PROFILE_ID] = profile.id
             prefs[Keys.USER_NAME] = profile.name
             prefs[Keys.PROFILE_PREFERRED_NAME] = profile.preferredName
-            if (profile.email != null) {
-                prefs[Keys.PROFILE_EMAIL] = profile.email
+            val email = profile.email
+            if (email != null) {
+                prefs[Keys.PROFILE_EMAIL] = email
             } else {
                 prefs.remove(Keys.PROFILE_EMAIL)
             }
-            if (profile.avatarPath != null) {
-                prefs[Keys.PROFILE_AVATAR_PATH] = profile.avatarPath
+            val avatarPath = profile.avatarPath
+            if (avatarPath != null) {
+                prefs[Keys.PROFILE_AVATAR_PATH] = avatarPath
             } else {
                 prefs.remove(Keys.PROFILE_AVATAR_PATH)
             }
@@ -224,18 +226,21 @@ class SettingsDataStore @Inject constructor(
     ) {
         prefs[Keys.SETTINGS_ID] = settings.id
         prefs[Keys.USER_NAME] = settings.userName
-        if (settings.activePersonaId != null) {
-            prefs[Keys.ACTIVE_PERSONA_ID] = settings.activePersonaId
+        val activePersonaId = settings.activePersonaId
+        if (activePersonaId != null) {
+            prefs[Keys.ACTIVE_PERSONA_ID] = activePersonaId
         } else {
             prefs.remove(Keys.ACTIVE_PERSONA_ID)
         }
-        if (settings.defaultProviderId != null) {
-            prefs[Keys.DEFAULT_PROVIDER_ID] = settings.defaultProviderId
+        val defaultProviderId = settings.defaultProviderId
+        if (defaultProviderId != null) {
+            prefs[Keys.DEFAULT_PROVIDER_ID] = defaultProviderId
         } else {
             prefs.remove(Keys.DEFAULT_PROVIDER_ID)
         }
-        if (settings.defaultModelId != null) {
-            prefs[Keys.DEFAULT_MODEL_ID] = settings.defaultModelId
+        val defaultModelId = settings.defaultModelId
+        if (defaultModelId != null) {
+            prefs[Keys.DEFAULT_MODEL_ID] = defaultModelId
         } else {
             prefs.remove(Keys.DEFAULT_MODEL_ID)
         }
