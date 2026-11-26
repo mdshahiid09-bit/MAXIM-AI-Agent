@@ -61,6 +61,14 @@ data class CodingChatMessage(
     val isError: Boolean = false,
 )
 
+private val DEFAULT_SAMPLE_CODE = """
+    package com.maxim.example
+
+    fun greet(name: String): String {
+        return "Hello, ${'$'}name!"
+    }
+""".trimIndent()
+
 data class CodingUiState(
     val fileName: String = "Main.kt",
     val language: CodingLanguage = CodingLanguage.KOTLIN,
@@ -352,13 +360,5 @@ class CodingViewModel @Inject constructor(
             "You are MAXIM Coding Studio, an expert software engineering assistant. " +
                 "Provide accurate, production-ready code, clear explanations, and when proposing code changes, " +
                 "include a complete fenced code block so the user can preview and apply the diff safely."
-
-        private val DEFAULT_SAMPLE_CODE = """
-            package com.maxim.example
-
-            fun greet(name: String): String {
-                return "Hello, ${'$'}name!"
-            }
-        """.trimIndent()
     }
 }
